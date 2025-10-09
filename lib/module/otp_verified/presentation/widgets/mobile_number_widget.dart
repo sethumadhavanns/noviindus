@@ -125,7 +125,11 @@ class MobileNumberInput extends StatelessWidget {
                 color: inputTextColor,
               ),
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(10),
+              ],
+
               decoration: InputDecoration(
                 hintText: 'Enter Mobile Number',
                 border: InputBorder.none,

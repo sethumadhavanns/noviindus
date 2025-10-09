@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:lottie/lottie.dart';
-import 'package:noviindus/core/colors.dart';
+import 'package:noviindus/core/colors/colors.dart';
 import 'package:noviindus/module/otp_verified/presentation/widgets/mobile_number_widget.dart';
 import 'package:provider/provider.dart';
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:noviindus/module/home/presentation/screens/home_screen.dart';
 
 import '../../domain/usecases/verify_otp_usecase.dart'; // Import your use case here
 
@@ -85,6 +86,9 @@ class OtpProvider extends ChangeNotifier {
         textColor: Colors.white,
         fontSize: 16.0,
       );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
       // handle success state or navigation
     } catch (e) {
       errorMessage = e.toString();

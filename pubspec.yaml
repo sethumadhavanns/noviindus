@@ -16,6 +16,13 @@ dependencies:
   lottie: ^2.1.0
   fluttertoast: ^8.2.1
   flutter_secure_storage: ^8.0.0
+  chewie: ^1.8.1
+  video_player: ^2.8.2
+  shimmer: ^3.0.0
+  dotted_border: ^2.0.0
+  image_picker: ^0.8.7+4
+  # video_player: ^2.6.0
+
 
 
 
@@ -29,6 +36,8 @@ flutter:
 
   assets:
     - assets/lottie/
+    - assets/images/
+    - assets/fonts/
     # Add this if you want to include other assets, otherwise optional
 
   fonts:

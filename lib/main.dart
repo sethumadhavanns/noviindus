@@ -2,14 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:noviindus/module/otp_verified/presentation/provider/otp_provider.dart';
-import 'package:noviindus/module/otp_verified/presentation/screens/otp_verified_screen.dart';
 import 'package:provider/provider.dart';
 
+import 'module/category_list/data/datasources/category_remote_data_source.dart';
+import 'module/category_list/data/repositories/category_repository_impl.dart';
+import 'module/category_list/domain/usecases/get_category_list_usecase.dart';
+import 'module/category_list/presentation/provider/category_provider.dart';
+import 'module/home/data/datasources/home_remote_data_source.dart';
+import 'module/home/data/repositories/home_repository_impl.dart';
+import 'module/home/domain/usecases/get_home_posts_usecase.dart';
+import 'module/home/presentation/provider/home_provider.dart';
 import 'module/otp_verified/data/datasources/otp_verified_remote_data_source.dart';
 import 'module/otp_verified/data/repositories/otp_verified_repository_impl.dart';
-// Import your domain, data classes here
 import 'module/otp_verified/domain/usecases/verify_otp_usecase.dart';
+import 'module/otp_verified/presentation/provider/otp_provider.dart';
+import 'module/otp_verified/presentation/screens/otp_verified_screen.dart';
 
 void main() {
   runApp(const MainApp());
@@ -20,19 +27,45 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Setup dependencies bottom-up
     final secureStorage = FlutterSecureStorage();
-    final remoteDataSource = OtpVerifiedRemoteDataSourceImpl(
+
+    final otpRemoteDataSource = OtpVerifiedRemoteDataSourceImpl(
       client: http.Client(),
       secureStorage: secureStorage,
     );
-    final repository = OtpVerifiedRepositoryImpl(
-      remoteDataSource: remoteDataSource,
+    final otpRepository = OtpVerifiedRepositoryImpl(
+      remoteDataSource: otpRemoteDataSource,
     );
-    final verifyOtpUseCase = VerifyOtpUseCase(repository: repository);
+    final verifyOtpUseCase = VerifyOtpUseCase(repository: otpRepository);
 
-    return ChangeNotifierProvider(
-      create: (_) => OtpProvider(verifyOtpUseCase: verifyOtpUseCase),
+    final homeRemoteDataSource = HomeRemoteDataSource(client: http.Client());
+    final homeRepository = HomeRepositoryImpl(
+      remoteDataSource: homeRemoteDataSource,
+    );
+    final getHomePostsUseCase = GetHomePostsUseCase(repository: homeRepository);
+    final homeProvider = HomeProvider(getPostsUseCase: getHomePostsUseCase);
+
+    final categoryRemoteDataSource = CategoryRemoteDataSource(
+      client: http.Client(),
+    );
+    final categoryRepository = CategoryRepositoryImpl(
+      remoteDataSource: categoryRemoteDataSource,
+    );
+    final getCategoryListUseCase = GetCategoryListUseCase(
+      repository: categoryRepository,
+    );
+    final categoryProvider = CategoryProvider(
+      getCategoryListUseCase: getCategoryListUseCase,
+    );
+
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => OtpProvider(verifyOtpUseCase: verifyOtpUseCase),
+        ),
+        ChangeNotifierProvider(create: (_) => homeProvider),
+        ChangeNotifierProvider(create: (_) => categoryProvider),
+      ],
       child: ScreenUtilInit(
         designSize: const Size(392, 898),
         minTextAdapt: true,
@@ -42,6 +75,7 @@ class MainApp extends StatelessWidget {
             theme: ThemeData(fontFamily: 'Montserrat'),
             debugShowCheckedModeBanner: false,
             title: 'My App',
+            // Show HomeScreen after OTP success, or test directly:
             home: const OtpVerifiedScreen(),
           );
         },
