@@ -12,6 +12,11 @@ class CategoryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearSelection() {
+    selectedCategoryIds.clear();
+    // notifyListeners();
+  }
+
   // Helper to get categories to display in UI
   List<CategoryEntity> get categoriesToShow {
     int chipsPerRow = 3;

@@ -7,6 +7,7 @@ import 'package:noviindus/core/widgets/shimmer_widget.dart';
 import 'package:noviindus/module/add_feed/presentation/screens/add_feed_screen.dart';
 import 'package:noviindus/module/category_list/presentation/provider/category_provider.dart';
 import 'package:noviindus/module/category_list/presentation/widgets/category_selector.dart';
+import 'package:noviindus/module/my_feed/presentation/screens/my_feed_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../provider/home_provider.dart';
@@ -100,10 +101,20 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ],
                         ),
-                        Image.asset(
-                          "assets/images/profile.png",
-                          height: 48.h,
-                          width: 48.w,
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => MyFeedScreen(),
+                              ),
+                            );
+                          },
+                          child: Image.asset(
+                            "assets/images/profile.png",
+                            height: 48.h,
+                            width: 48.w,
+                          ),
                         ),
                       ],
                     ),

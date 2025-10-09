@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:noviindus/module/add_feed/data/repositories/add_feed_repository.dart';
+import 'package:noviindus/module/add_feed/domain/usecases/add_feed_usecase.dart';
+import 'package:noviindus/module/add_feed/presentation/provider/add_feed_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'module/category_list/data/datasources/category_remote_data_source.dart';
@@ -58,6 +61,13 @@ class MainApp extends StatelessWidget {
       getCategoryListUseCase: getCategoryListUseCase,
     );
 
+    final addFeedRepository = AddFeedRepository(
+      client: http.Client(),
+      secureStorage: secureStorage,
+    );
+    final addFeedUseCase = AddFeedUseCase(repository: addFeedRepository);
+    final addFeedProvider = AddFeedProvider(addFeedUseCase: addFeedUseCase);
+
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
@@ -65,6 +75,7 @@ class MainApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(create: (_) => homeProvider),
         ChangeNotifierProvider(create: (_) => categoryProvider),
+        ChangeNotifierProvider(create: (_) => addFeedProvider),
       ],
       child: ScreenUtilInit(
         designSize: const Size(392, 898),
@@ -75,7 +86,6 @@ class MainApp extends StatelessWidget {
             theme: ThemeData(fontFamily: 'Montserrat'),
             debugShowCheckedModeBanner: false,
             title: 'My App',
-            // Show HomeScreen after OTP success, or test directly:
             home: const OtpVerifiedScreen(),
           );
         },

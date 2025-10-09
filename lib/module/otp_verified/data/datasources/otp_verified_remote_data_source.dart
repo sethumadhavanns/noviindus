@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -31,6 +32,7 @@ class OtpVerifiedRemoteDataSourceImpl implements OtpVerifiedRemoteDataSource {
       final data = jsonDecode(response.body);
       final accessToken = data['token']['access'];
       final refreshToken = data['token']['refresh'];
+      log(accessToken);
       // Save tokens securely
       await secureStorage.write(key: 'access_token', value: accessToken);
       await secureStorage.write(key: 'refresh_token', value: refreshToken);
