@@ -121,14 +121,17 @@ class _AddFeedScreenState extends State<AddFeedScreen> {
                               image: File(
                                 addFeedProvider.selectedThumbnail?.path ?? "",
                               ),
-
                               description: addFeedProvider.descController.text,
                               categories: categoryProvider.selectedCategoryIds
                                   .toList(),
-
+                              onSendProgress: (sent, total) {
+                                addFeedProvider.uploadProgress = sent / total;
+                                addFeedProvider.notifyListeners();
+                              },
                               context: context,
                             );
                           },
+
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               vertical: 10.h,
@@ -403,11 +406,27 @@ class _AddFeedScreenState extends State<AddFeedScreen> {
                   child: Container(
                     color: Colors.transparent,
                     child: Center(
-                      child: Lottie.asset(
-                        'assets/lottie/plane.json', // Your downloaded lottie json file path
-                        width: 500.w,
-                        height: 500.h,
-                        fit: BoxFit.contain,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Padding(
+                            padding: EdgeInsetsGeometry.symmetric(
+                              horizontal: 30.w,
+                            ),
+                            child: LinearProgressIndicator(
+                              value: addFeedProvider.uploadProgress,
+                              minHeight: 8.h,
+                              backgroundColor: Colors.grey[300],
+                              valueColor: AlwaysStoppedAnimation<Color>(kRed),
+                            ),
+                          ),
+                          Lottie.asset(
+                            'assets/lottie/plane.json', // Your downloaded lottie json file path
+                            width: 500.w,
+                            height: 500.h,
+                            fit: BoxFit.contain,
+                          ),
+                        ],
                       ),
                     ),
                   ),

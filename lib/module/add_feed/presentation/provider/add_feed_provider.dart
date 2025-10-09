@@ -14,16 +14,20 @@ class AddFeedProvider with ChangeNotifier {
 
   AddFeedProvider({required this.addFeedUseCase});
   XFile? selectedVideo;
+  double uploadProgress = 0.0;
+
   VideoPlayerController? videoPlayerController;
   XFile? selectedThumbnail;
   TextEditingController descController = TextEditingController();
 
   final ImagePicker _picker = ImagePicker();
+
   Future<void> submitFeed({
     required File video,
     required File image,
     required String description,
     required List<int> categories,
+    required void Function(int, int) onSendProgress,
     required BuildContext context,
   }) async {
     if (video.path.isEmpty ||
@@ -52,6 +56,7 @@ class AddFeedProvider with ChangeNotifier {
         image: image,
         description: description,
         categories: categories,
+        onSendProgress: onSendProgress,
       );
 
       if (success) {
@@ -110,6 +115,7 @@ class AddFeedProvider with ChangeNotifier {
 
   void clearMedia() {
     // Pause video first
+    isLoading = false;
     videoPlayerController?.pause();
     descController.clear();
 

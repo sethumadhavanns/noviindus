@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,6 +16,10 @@ import 'module/home/data/datasources/home_remote_data_source.dart';
 import 'module/home/data/repositories/home_repository_impl.dart';
 import 'module/home/domain/usecases/get_home_posts_usecase.dart';
 import 'module/home/presentation/provider/home_provider.dart';
+import 'module/my_feed/data/datasources/my_feed_remote_data_source.dart';
+import 'module/my_feed/data/repositories/my_feed_repository_impl.dart';
+import 'module/my_feed/domain/usecases/get_my_feed_usecase.dart';
+import 'module/my_feed/presentation/provider/my_feed_provider.dart';
 import 'module/otp_verified/data/datasources/otp_verified_remote_data_source.dart';
 import 'module/otp_verified/data/repositories/otp_verified_repository_impl.dart';
 import 'module/otp_verified/domain/usecases/verify_otp_usecase.dart';
@@ -60,13 +65,25 @@ class MainApp extends StatelessWidget {
     final categoryProvider = CategoryProvider(
       getCategoryListUseCase: getCategoryListUseCase,
     );
-
+    final dio = Dio();
     final addFeedRepository = AddFeedRepository(
+      dio: dio,
       client: http.Client(),
       secureStorage: secureStorage,
     );
     final addFeedUseCase = AddFeedUseCase(repository: addFeedRepository);
     final addFeedProvider = AddFeedProvider(addFeedUseCase: addFeedUseCase);
+
+    // MyFeed module setup
+    final myFeedRemoteDataSource = MyFeedRemoteDataSourceImpl(
+      client: http.Client(),
+      secureStorage: secureStorage,
+    );
+    final myFeedRepository = MyFeedRepositoryImpl(
+      remoteDataSource: myFeedRemoteDataSource,
+    );
+    final getMyFeedUseCase = GetMyFeedUseCase(repository: myFeedRepository);
+    final myFeedProvider = MyFeedProvider(getMyFeedUseCase: getMyFeedUseCase);
 
     return MultiProvider(
       providers: [
@@ -76,6 +93,7 @@ class MainApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => homeProvider),
         ChangeNotifierProvider(create: (_) => categoryProvider),
         ChangeNotifierProvider(create: (_) => addFeedProvider),
+        ChangeNotifierProvider(create: (_) => myFeedProvider),
       ],
       child: ScreenUtilInit(
         designSize: const Size(392, 898),
